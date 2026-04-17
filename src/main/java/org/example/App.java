@@ -2,8 +2,8 @@ package org.example;
 
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Code Challenge (Look and Say)
@@ -38,38 +38,45 @@ import java.util.Map;
 @Slf4j
 public class App {
     public static void main(String[] args) {
-        lookAndSay(3);
+        lookAndSay(6);
     }
 
     public static String lookAndSay(int n) {
         String sequenceNumber = "1";
-        for (int i = 0; i < n; i++) {
-            Map<Character, Integer> integerIntegerMap = iterateOverSequenceNumber(sequenceNumber);
-            sequenceNumber
+        log.info("sequence: {} ", sequenceNumber);
+        for (int i = 0; i < n - 1; i++) {
+            List<int[]> groups = iterateOverSequenceNumber(sequenceNumber);
+            sequenceNumber = calculateSequenceNumber(groups);
             log.info("sequence: {} ", sequenceNumber);
         }
         return sequenceNumber;
     }
 
-    /// calculate de sequence based
+    public static String calculateSequenceNumber(List<int[]> groups) {
+        StringBuilder sb = new StringBuilder();
+        groups.forEach(group -> sb.append(group[0]).append((char) group[1]));
+        return sb.toString();
+    }
 
-    public static Map<Character, Integer> iterateOverSequenceNumber(String sequenceNumber) {
-        Map<Character, Integer> countMap = new HashMap<>();
+    public static List<int[]> iterateOverSequenceNumber(String sequenceNumber) {
+        List<int[]> groups = new ArrayList<>();
         int i = 0;
         while (i < sequenceNumber.length()) {
-            int count = countConsecutiveOccourences(i, sequenceNumber); //returns 2, next verified index should be 2
-            countMap.put(sequenceNumber.charAt(i) , count);
+            int count = countConsecutiveOccourences(i, sequenceNumber);
+            groups.add(new int[]{count, sequenceNumber.charAt(i)});
             i = i + count;
         }
-        return countMap;
+        return groups;
     }
 
     public static int countConsecutiveOccourences(int index, String number) {
         char c = number.charAt(index);
         int count = 0;
-        for (int i = 0; i < number.length(); i++) {
+        for (int i = index; i < number.length(); i++) {
             if (number.charAt(i) == c) {
                 count++;
+            } else {
+                break;
             }
         }
         return count;
